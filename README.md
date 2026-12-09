@@ -59,7 +59,7 @@ Meadowridge
 6. Executed a baseline User Access Review remediating privilege creep (mlee removed from GG-IT in Okta; the AD review found no drift) and verified offboarding steps (`sokafor` disabled in AD, suspended in Okta, and stripped of group access).
 7. Wrote the `POL-MRHC-AC-01` Access Control Policy and `SOP-MRHC-OFF-01` Offboarding Checklist, documenting controls, findings, and open items with redacted screenshot evidence.
 8. Configured SAML 2.0 Single Sign-On with Okta as the IdP against IAMShowcase (`https://sptest.iamshowcase.com/acs`), mapping `firstName`, `lastName`, `email`, and filtered `GG-.*` groups under `AP-MRHC-01`.
-9. Built a separate Microsoft Entra ID lab environment with role-aligned `SG-MRHC-*` groups, separated administrative and standard accounts (`bg-admin`, `admin-arivera`, `arivera`, `mlee`), enforced app-based MFA (`CA-MRHC-01`) and legacy authentication blocking (`CA-MRHC-02`), tested with What-If only) and ran an automated Access Review (`AR-MRHC-01`) revoking unauthorized `mlee` membership from `SG-MRHC-IT`.
+9. Built a separate Microsoft Entra ID lab environment with role-aligned `SG-MRHC-*` groups, separated administrative and standard accounts (`bg-admin`, `admin-arivera`, `arivera`, `mlee`), configured app-based MFA (`CA-MRHC-01`) and legacy authentication blocking (`CA-MRHC-02`), tested with What-If only) and ran an automated Access Review (`AR-MRHC-01`) revoking unauthorized `mlee` membership from `SG-MRHC-IT`.
 
 ### SAML 2.0 Single Sign-On (Okta as IdP)
 
