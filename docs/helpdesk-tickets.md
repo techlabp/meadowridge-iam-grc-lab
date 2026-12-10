@@ -27,8 +27,8 @@ Simulated Tier 1/2 helpdesk and identity lifecycle tickets worked across Windows
 
 - **User:** Priya Shah (`pshah`), IT
 - **Request:** Forgot domain password and cannot sign in.
-- **Actions:** Reset password to a compliant temporary password in ADUC and checked **User must change password at next logon**. *(Operational note: In a production environment, caller identity is verified via out-of-band HR/manager confirmation before issuing a reset.)*
-- **Verification:** Priya signed in with the temporary password, was prompted to update it, and set a new password meeting the 14-character complexity policy (`POL-MRHC-AC-01` Section 4.1). Retested after the domain password policy update.
+- **Actions:** Reset password to a temporary password in ADUC that met the default domain password policy in effect at the time and checked **User must change password at next logon**. *(Operational note: In a production environment, caller identity is verified via out-of-band HR/manager confirmation before issuing a reset.)*
+- **Verification:** Priya signed in with the temporary password, was prompted to update it, and set a new password. This ticket was worked under the default domain password policy, before the 14-character policy (`POL-MRHC-AC-01` Section 4.1) was applied, so the new password was not 14 characters.
 - **Evidence:** [Password reset](../evidence/helpdesk/05-hd002-reset.png) | [Sign-in](../evidence/helpdesk/05-hd002-signin.png)
 - **Status:** Closed
 
