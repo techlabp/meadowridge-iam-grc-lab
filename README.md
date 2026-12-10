@@ -55,8 +55,8 @@ Meadowridge
 2. Built the Organizational Unit (OU) hierarchy, role-based security groups (`GG-*`), and fictional workforce user accounts, and joined `MRHC-CL01` to the domain.
 3. Configured baseline Domain GPOs enforcing 14-character passwords, 5-attempt account lockouts, account management auditing, and `196,608` KB (192 MB, a lab value size I chose) Security Event Log size (`GPO-MRHC-EventLog-Retention`).
 4. Worked five helpdesk and IAM tickets covering lockouts, password resets, onboarding, transfers, and offboarding, and resolved deliberate break-and-fix scenarios (DNS conflict, Print Spooler, and `\\MRHC-DC01\Finance` NTFS permissions).
-5. Created a free Okta Integrator Plan org, set up matching `GG-*` RBAC groups, and enforced MFA (`Okta Verify / Passkey`) and U.S.-location sign-in restrictions (`AP-MRHC-01` / `NZ-MRHC-US-Allowed`).
-6. Executed a baseline User Access Review remediating privilege creep (mlee removed from GG-IT in Okta; the AD review found no drift) and verified offboarding steps (`sokafor` disabled in AD, suspended in Okta, and stripped of group access).
+5. Created a free Okta Integrator Plan org, set up matching `GG-*` RBAC groups, and enforced MFA (`Okta Verify / Passkey`) and configured U.S.-location sign-in restrictions (`AP-MRHC-01` / `NZ-MRHC-US-Allowed`; tested from a U.S. IP only).
+6. Executed a baseline User Access Review remediating privilege creep (mlee removed from GG-IT in Okta; the AD review found no drift) and verified offboarding steps (`sokafor` disabled in AD, suspended in Okta, and stripped of group access; sessions were not cleared and the run was not timed).
 7. Wrote the `POL-MRHC-AC-01` Access Control Policy and `SOP-MRHC-OFF-01` Offboarding Checklist, documenting controls, findings, and open items with redacted screenshot evidence.
 8. Configured SAML 2.0 Single Sign-On with Okta as the IdP against IAMShowcase (`https://sptest.iamshowcase.com/acs`), mapping `firstName`, `lastName`, `email`, and filtered `GG-.*` groups under `AP-MRHC-01`.
 9. Built a separate Microsoft Entra ID lab environment with role-aligned `SG-MRHC-*` groups, separated administrative and standard accounts (`bg-admin`, `admin-arivera`, `arivera`, `mlee`), configured app-based MFA (`CA-MRHC-01`) and legacy authentication blocking (`CA-MRHC-02`), tested with What-If only) and ran an automated Access Review (`AR-MRHC-01`) revoking unauthorized `mlee` membership from `SG-MRHC-IT`.
@@ -66,7 +66,7 @@ Meadowridge
 Okta acts as the identity provider (IdP) for a SAML 2.0 test application, validated against the free IAMShowcase SAML test service provider (SP). The test SP only displays the assertion it receives; it is not a production application.
 
 - **Configuration:** Created a custom SAML 2.0 app integration in Okta using the SP's ACS URL (`https://sptest.iamshowcase.com/acs`) and Entity ID (`IAMShowcase`), with Okta signing the assertion (`RSA-SHA256`), and uploaded Okta's IdP metadata XML to the test SP.
-- **Attributes and groups:** Mapped `firstName`, `lastName`, and `email`, plus a group attribute filtered to groups matching `GG-.*`. The parsed assertion shows these values.
+- **Attributes and groups:** Mapped `firstName`, `lastName`, and `email`, plus a group attribute filtered to groups matching `GG-.*`. The configuration screenshot shows the mappings; the parsed-assertion screenshot shows the user attributes.
 - **Access control:** The app is assigned to `GG-<GroupName>` instead of individual users. `arivera` signed in, and `mlee`, who is not in an assigned group, was denied.
 - **Sign-in policy:** The app uses `AP-MRHC-01`, so MFA is required to sign in.
 - **Flows tested:** IdP-initiated and SP-initiated SSO.
@@ -78,7 +78,7 @@ Microsoft Entra ID (evaluation tenant `<tenant>.onmicrosoft.com`, licensed for E
 
 - **Completed tasks:**
   - Created four role-aligned security groups (`SG-MRHC-IT`, `SG-MRHC-HR`, `SG-MRHC-Finance`, `SG-MRHC-ClinicalSupport`) and baseline accounts (`bg-admin`, `admin-arivera`, `arivera`, `mlee`), separating daily clinical access (`arivera`) from scoped IT administration (`admin-arivera`) and a break-glass account (`bg-admin`, protected by a long complex password).
-  - Configured `CA-MRHC-01` (`CTL-MRHC-07`) requiring app-based MFA (`Microsoft Authenticator`) for all cloud apps (excluding `bg-admin`) and verified enforcement in the interactive sign-in log for `arivera`.
+  - Configured `CA-MRHC-01` (`CTL-MRHC-07`; report-only first, then enabled) requiring app-based MFA (`Microsoft Authenticator`) for all cloud apps (excluding `bg-admin`) and verified enforcement in the interactive sign-in log for `arivera`.
   - Configured `CA-MRHC-02` (`CTL-MRHC-08`) blocking `Exchange ActiveSync clients` and `Other clients` (excluding `bg-admin`) and simulated `Block access` evaluation using the Entra ID What-If tool.
   - Executed Access Review `AR-MRHC-01` (`CTL-MRHC-09`) on `SG-MRHC-IT` with auto-apply enabled, approving `admin-arivera`, denying unauthorized Finance user `mlee` with documented justification, and verifying automated removal from `SG-MRHC-IT`.
 - **Evidence:** Redacted screenshots (`01`–`10`) in [`evidence/entra-id/`](evidence/entra-id/), cross-environment comparison in [`docs/multi-idp-comparison.md`](docs/multi-idp-comparison.md), and NIST CSF 2.0 `PR.AA` gap assessment in [`docs/compliance-gap-assessment.md`](docs/compliance-gap-assessment.md).
@@ -178,7 +178,7 @@ Microsoft Entra ID (evaluation tenant `<tenant>.onmicrosoft.com`, licensed for E
 
 - This is a single-DC home lab alongside a free Okta Integrator Plan org and a Microsoft Entra ID evaluation tenant rather than a multi-site production deployment.
 - Active Directory, Okta, and Entra ID are not synchronized via directory sync; groups and policies are configured independently in each environment, and on-premises AD domain logons remain password-only (`RSK-MRHC-06`).
-- **Next technical milestone:** Complete an end-to-end timed test run of `SOP-MRHC-OFF-01` on a fresh test user across AD, Okta, and Entra ID.
+- **Next technical milestone:** Add Entra ID steps to `SOP-MRHC-OFF-01`, then complete an end-to-end timed test run on a fresh test user across AD, Okta, and Entra ID.
 - **Ongoing GRC growth:** Expand the Risk Register and remediate prioritized items in [`docs/compliance-gap-assessment.md`](docs/compliance-gap-assessment.md).
 - SAML tested against a test service provider only, not a production application.
 
