@@ -181,6 +181,7 @@ Microsoft Entra ID (evaluation tenant `<tenant>.onmicrosoft.com`, licensed for E
 - **Next technical milestone:** Add Entra ID steps to `SOP-MRHC-OFF-01`, then complete an end-to-end timed test run on a fresh test user across AD, Okta, and Entra ID.
 - **Ongoing GRC growth:** Expand the Risk Register and remediate prioritized items in [`docs/compliance-gap-assessment.md`](docs/compliance-gap-assessment.md).
 - SAML tested against a test service provider only, not a production application.
+- No location restriction was configured in Microsoft Entra ID; the U.S.-only Dynamic Network Zone exists in Okta only.
 
 ## What I Learned
 
