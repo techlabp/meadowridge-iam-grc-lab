@@ -27,7 +27,7 @@ Operational checklist for deprovisioning a departing user across Active Director
 ## Phase 3: Okta Workforce Identity Deprovisioning (Performed by IT Admin)
 - [ ] **Remove Role Groups:** In the Okta Admin Console, remove the user from assigned `GG-*` groups.
 - [ ] **Clear Active Sessions:** Use the Okta action that clears the user's sessions (for example, **More Actions > Clear User Sessions**; menu labels may vary).
-- [ ] **Suspend Account:** Use **More Actions > Suspend** to block Okta sign-ins while keeping the account and profile available for review and reactivation, similar to disabling (not deleting) the account in AD. **Deactivate** was not used because it also removes app assignments and admin roles, and restoring the account may require reassigning apps. **Delete** cannot be undone. Downstream apps that allow direct sign-in are out of scope for this lab.
+- [ ] **Suspend Account:** Use **More Actions > Suspend** to block Okta sign-ins and stop active Okta sessions (per [Okta documentation](https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-deactivate-user-account.htm)) while keeping the account and profile available for review and reactivation, similar to disabling (not deleting) the account in AD. **Deactivate** was not used because it also removes app assignments and admin roles, and restoring the account may require reassigning apps. **Delete** cannot be undone. Downstream apps that allow direct sign-in are out of scope for this lab.
 - [ ] **Verify Sign-In Block:** Test authentication at the Okta sign-in page and confirm sign-in is denied.
 
 ## Phase 4: Evidence & Closure (Performed by IT Admin and Security / Compliance)
