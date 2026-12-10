@@ -51,7 +51,7 @@ This document compares what each environment enforces against internal policy `P
 
 ### Observation 4: Emergency Break-Glass Account Trade-Off
 * **Context:** `bg-admin` is excluded from `CA-MRHC-01` and `CA-MRHC-02` (the screenshots show 1 excluded user but not the name) to prevent complete tenant lockout if Conditional Access policies are misconfigured.
-* **Current Lab State & Caveats:** In this lab, `bg-admin` relies on a long, complex password without Conditional Access MFA; sign-in logs can be reviewed manually, though no automated alerting is configured, and signing in directly as `bg-admin` was not tested. In production, Microsoft's emergency-access guidance recommends phishing-resistant authentication (such as FIDO2 security keys) alongside automated sign-in alerts, and Microsoft Entra admin portals can still require MFA prompts independently of Conditional Access rules.
+* **Current Lab State & Caveats:** In this lab, `bg-admin` relies on a long, complex password without Conditional Access MFA; sign-in logs can be reviewed manually, though no automated alerting is configured, signing in directly as `bg-admin` was not tested, and only one emergency access account exists (Microsoft recommends at least two). In production, Microsoft's emergency-access guidance recommends phishing-resistant authentication (such as FIDO2 security keys) alongside automated sign-in alerts, and Microsoft Entra admin portals can still require MFA prompts independently of Conditional Access rules.
 
 ---
 
