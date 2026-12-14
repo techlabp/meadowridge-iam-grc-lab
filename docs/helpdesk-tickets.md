@@ -1,6 +1,6 @@
 # Helpdesk and IAM Tickets
 
-Simulated Tier 1/2 helpdesk and identity lifecycle tickets worked across Windows Server 2022 Active Directory (`corp.meadowridge.test`) and Okta Workforce Identity in accordance with the [Access Control Policy (`POL-MRHC-AC-01`)](../policies/pol-mrhc-ac-01.md). All users and records are fictional.
+Simulated Tier 1/2 helpdesk and identity lifecycle tickets worked across Windows Server 2022 Active Directory (`corp.meadowridge.test`) and Okta Workforce Identity and later mapped to the [Access Control Policy (`POL-MRHC-AC-01`)](../policies/pol-mrhc-ac-01.md). All users and records are fictional.
 
 ## Ticket Summary
 
@@ -36,7 +36,7 @@ Simulated Tier 1/2 helpdesk and identity lifecycle tickets worked across Windows
 
 - **User:** Michael Williams (`mwilliams`), HR
 - **Request:** Provision domain and RBAC access for a new HR hire.
-- **Actions:** Created the user account in the `HR` Organizational Unit (OU), set a temporary password requiring change at first logon, and assigned the `GG-HR` security group (`POL-MRHC-AC-01` Section 4.3).
+- **Actions:** Created the user account in the `HR` Organizational Unit (OU), set a temporary password requiring change at first logon, and assigned the `GG-HR` security group (`POL-MRHC-AC-01` Section 4.3). In Okta, `mwilliams` was also added to `GG-HR` (see [Okta RBAC Groups](../evidence/grc-controls/04-rbac-groups.png)).
 - **Issue Encountered:** Initial workstation sign-in was refused with a remote sign-in error; resolved by disabling Hyper-V Enhanced Session mode without granting elevated rights.
 - **Verification:** Confirmed `GG-HR` group membership in ADUC. Michael completed his first sign-in on `MRHC-CL01` and changed his temporary password.
 - **Evidence:** [Group membership](../evidence/helpdesk/05-hd003-member-of.png) | [Sign-in](../evidence/helpdesk/05-hd003-signin.png)
@@ -54,9 +54,10 @@ Simulated Tier 1/2 helpdesk and identity lifecycle tickets worked across Windows
 ## HD-005: Employee Offboarding
 
 - **User:** Sam Okafor (`sokafor`), Clinical Support
-- **Request:** Employee departure; revoke all on-premises and cloud access promptly upon HR separation notice (`POL-MRHC-AC-01` Section 4.4).
+- **Request:** Employee departure; revoke Active Directory and Okta access promptly upon HR separation notice (`POL-MRHC-AC-01` Section 4.4).
 - **Actions:** Disabled the Active Directory account, reset the password to a random value, stripped security group memberships (leaving default `Domain Users`), moved the object to the `Disabled Users` OU, and suspended the corresponding Okta Workforce Identity account (`CTL-MRHC-03`).
-- **Groups Removed:** `GG-ClinicalSupport` - **Limitations:** Explicit session clearing was not performed and timing was not measured; a timed retest is planned (`CTL-MRHC-03`, `FND-MRHC-03`).
-- **Verification:** Confirmed Sam's AD account is disabled inside the `Disabled Users` OU, `GG-ClinicalSupport` is removed, workstation logon on `MRHC-CL01` is refused, Okta SSO sign-in is blocked (verified in [Control Assessment Matrix](grc-controls.md)).
+- **Groups Removed:** `GG-ClinicalSupport`
+- **Limitations:** Explicit session clearing was not performed and timing was not measured; a timed retest is planned (`CTL-MRHC-03`, `FND-MRHC-03`).
+- **Verification:** Confirmed Sam's AD account is disabled inside the `Disabled Users` OU, `GG-ClinicalSupport` is removed, workstation logon on `MRHC-CL01` is refused, and Okta sign-in is blocked (recorded in [Control Assessment Matrix](grc-controls.md)).
 - **Evidence:** [Before](../evidence/helpdesk/05-hd005-before.png) | [After](../evidence/helpdesk/05-hd005-after.png) | [Sign-in refused](../evidence/helpdesk/05-hd005-refused.png)
 - **Status:** Closed
