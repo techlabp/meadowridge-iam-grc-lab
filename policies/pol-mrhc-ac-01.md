@@ -48,7 +48,7 @@ This policy applies to all workforce accounts, administrative accounts, role-bas
 
 ### 4.3 Least Privilege, Role Separation, and Role-Based Access Control
 - **Role-Based Security Groups:** Access to resources is assigned through departmental security groups maintained separately across decoupled identity planes (`GG-IT`, `GG-HR`, `GG-Finance`, `GG-ClinicalSupport` in AD and Okta; `SG-MRHC-IT`, `SG-MRHC-HR`, `SG-MRHC-Finance`, `SG-MRHC-ClinicalSupport` in Entra ID), rather than direct per-user permissions.
-- **Administrative Role Separation:** In Microsoft Entra ID, personnel with administrative duties must use separate accounts for privileged administration versus daily standard work (for example, `admin-arivera` for scoped IT administration versus `arivera` for daily clinical access in Entra ID).
+- **Administrative Role Separation:** Personnel with administrative duties must use separate accounts for privileged administration versus daily standard work (for example, `admin-arivera` for scoped IT administration versus `arivera` for daily clinical access in Entra ID).
 - **Departmental File Shares:** While SMB share permissions may permit `Authenticated Users`, effective **Modify** access on departmental file shares (`\\MRHC-DC01`)—controlled by NTFS permissions—is limited to the owning department's security group (for example, `GG-Finance` on `\\MRHC-DC01\Finance`), excluding built-in `SYSTEM` and administrative accounts.
 - **Role Transfers:** When personnel transfer departments, prior security group memberships must be revoked across all applicable identity planes at the same time new department access is granted.
 
