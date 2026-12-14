@@ -26,7 +26,7 @@ Deliberate fault injection and root-cause troubleshooting records worked in a Wi
 - **Fix:** Reconfigured `MRHC-CL01` to its assigned static IP `192.168.50.20` with preferred DNS `192.168.50.10`.
 - **Retest:** Verified `192.168.50.20` in `ipconfig /all`, confirmed `nslookup` resolved `corp.meadowridge.test`, and opened `\\corp.meadowridge.test` cleanly.
 - **Evidence:** [Symptom](../evidence/break-and-fix/07-dns-symptom.png) | [Duplicate IP](../evidence/break-and-fix/07-duplicate-ip.png) | [IP fixed](../evidence/break-and-fix/07-ip-fixed.png) | [Retest](../evidence/break-and-fix/07-dns-retest.png)
-- **What I Learned:** When name resolution fails after a network change, check Layer 3 IP addressing (`ipconfig /all`) before assuming DNS service failure—a `(Duplicate)` IPv4 flag immediately points to an address collision.
+- **Reference:** [SANS Internet Storm Center, "Windows, Fixed IPv4 Addresses and APIPA"](https://isc.sans.edu/diary/28380) (a conflicting static address can make Windows fall back to a 169.254.x.x address). - **What I Learned:** When name resolution fails after a network change, check Layer 3 IP addressing (`ipconfig /all`) before assuming DNS service failure—a `(Duplicate)` IPv4 flag immediately points to an address collision.
 
 ---
 
@@ -40,7 +40,7 @@ Deliberate fault injection and root-cause troubleshooting records worked in a Wi
 - **Retest:** Confirmed **Microsoft Print to PDF** reappeared and successfully printed a test document to PDF.
 - **Evidence:** [Symptom](../evidence/break-and-fix/07-spooler-symptom.png) | [Disabled](../evidence/break-and-fix/07-spooler-disabled.png) | [Running](../evidence/break-and-fix/07-spooler-running.png) | [Print test](../evidence/break-and-fix/07-spooler-print-test.png)
 - **Note:** The disabled state was briefly recreated afterward to capture the configuration screenshot before restoring the service.
-- **What I Learned:** Missing printers across all applications usually point to the local `Spooler` service rather than a single driver, and modifying service startup states requires elevated administrator rights.
+- **Reference:** [Microsoft Learn: Print Spooler service not running](https://learn.microsoft.com/en-us/troubleshoot/windows-server/printing/print-spooler-service-not-running). - **What I Learned:** Missing printers across all applications usually point to the local `Spooler` service rather than a single driver, and modifying service startup states requires elevated administrator rights.
 
 ---
 
@@ -53,6 +53,6 @@ Deliberate fault injection and root-cause troubleshooting records worked in a Wi
 - **Fix:** Updated NTFS permissions in **Advanced Security Settings** on `MRHC-DC01` to remove `GG-HR` and grant **Modify** access to `GG-Finance` only.
 - **Retest:** Signed back in as `dbrooks` (`GG-HR`) and confirmed **Access Denied**, then signed in as `mlee` (`GG-Finance`) and verified full folder access was restored.
 - **Evidence:** [Finance denied](../evidence/break-and-fix/07-perm-finance-denied.png) | [HR access](../evidence/break-and-fix/07-perm-hr-access.png) | [Cause](../evidence/break-and-fix/07-perm-cause.png) | [Fixed](../evidence/break-and-fix/07-perm-fixed.png) | [Finance retest](../evidence/break-and-fix/07-perm-retest-finance.png) | [HR retest](../evidence/break-and-fix/07-perm-retest-hr.png)
-- **Prevention:** Require documented Finance data owner approval in a change/helpdesk ticket before modifying share ACLs, and validate negative access testing (`GG-HR` denied) during quarterly reviews.
-- **Related GRC Artifacts:** Tracked and closed under `FND-MRHC-02` in [GRC Findings & Remediation Log](grc-findings.md) and verified under `CTL-MRHC-02` in [Control Assessment Matrix](grc-controls.md).
+- **Suggested Prevention (not a current policy requirement):** Require documented Finance data owner approval in a change/helpdesk ticket before modifying share ACLs, and validate negative access testing (`GG-HR` denied) during quarterly reviews.
+- **Related GRC Artifacts:** Tracked and remediated under `FND-MRHC-02` in [GRC Findings & Remediation Log](grc-findings.md) and verified under `CTL-MRHC-02` in [Control Assessment Matrix](grc-controls.md).
 - **What I Learned:** Validating file share permissions requires both positive testing (confirming the authorized group has access) and negative testing (logging into an unauthorized department account to prove access is blocked).
