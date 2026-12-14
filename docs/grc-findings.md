@@ -1,6 +1,6 @@
 # GRC Findings & Remediation Log — Meadowridge Healthcare
 
-Audit findings identified during baseline security reviews and fault simulations across Windows Server 2022 Active Directory (`corp.meadowridge.test`), Okta Workforce Identity, and Microsoft Entra ID, evaluated against the [Access Control Policy (`POL-MRHC-AC-01`)](../policies/pol-mrhc-ac-01.md). All systems, users, and records are fictional.
+Findings identified during self-conducted baseline reviews and deliberate fault simulations across Windows Server 2022 Active Directory (`corp.meadowridge.test`), Okta Workforce Identity, and Microsoft Entra ID, evaluated against the [Access Control Policy (`POL-MRHC-AC-01`)](../policies/pol-mrhc-ac-01.md). All systems, users, and records are fictional.
 
 ## Findings Summary
 
@@ -56,7 +56,7 @@ Audit findings identified during baseline security reviews and fault simulations
 - **Cause:** No standardized offboarding checklist existed linking on-premises AD disablement to cloud IdP suspension, session revocation, and sign-in verification.
 - **Risk:** A terminated employee (`sokafor`) could retain active cloud access or valid sessions after HR separation.
 - **Rating:** High Pre-Fix (`Likelihood: 3 × Impact: 4 = 12`) → **Partially remediated / Medium Post-Fix (`2 × 4 = 8`)**
-- **Remediation:** Created an [Offboarding Checklist (`SOP-MRHC-OFF-01`)](offboarding-checklist.md) covering AD and Okta, verified AD offboarding (`Disabled Users` OU), removed `sokafor` from `GG-ClinicalSupport` in Okta, suspended the Okta account so it remains available for review, attempted a sign-in to confirm access denial, and captured the sequence in Okta System Log. Explicit session clearing was not performed in the baseline run, and `SOP-MRHC-OFF-01` has not yet been updated to include Microsoft Entra ID deprovisioning; updating the SOP and executing a timed end-to-end test run across AD, Okta, and Entra ID are planned.
+- **Remediation:** Created an [Offboarding Checklist (`SOP-MRHC-OFF-01`)](offboarding-checklist.md) covering AD and Okta, verified AD offboarding (account disabled, password reset, `Disabled Users` OU), removed `sokafor` from `GG-ClinicalSupport` in Okta, suspended the Okta account so it remains available for review, attempted a sign-in to confirm access denial, and captured the sequence in Okta System Log. Explicit session clearing was not performed in the baseline run, and `SOP-MRHC-OFF-01` has not yet been updated to include Microsoft Entra ID deprovisioning; updating the SOP and executing a timed end-to-end test run across AD, Okta, and Entra ID are planned.
 - **Evidence:** [Offboarding Checklist](offboarding-checklist.md) | [AD Offboarded Account](../evidence/grc-controls/06-offboarded-account.png) | [Okta Offboarding & Denied Login](../evidence/grc-controls/06-offboarding-suspension.png)
 
 ---
@@ -67,7 +67,7 @@ Audit findings identified during baseline security reviews and fault simulations
 *Deliberate access drift simulations remediated via baseline manual User Access Review (AD/Okta) and automated Entra ID Access Review (`AR-MRHC-01`).*
 
 - **Condition:** Finance user Marcus Lee (`mlee`) held an unauthorized active membership in `GG-IT` alongside `GG-Finance` in Okta, and was added to `SG-MRHC-IT` in Microsoft Entra ID during a second deliberate privilege-drift test.
-- **Criteria:** [Access Control Policy (`POL-MRHC-AC-01`)](../policies/pol-mrhc-ac-01.md) §4.3 & §4.5 — Role-based group memberships (`GG-*` in AD/Okta and `SG-MRHC-*` in Entra ID) must match HR role records, separate standard user accounts from privileged admin accounts, and undergo quarterly User Access Reviews.
+- **Criteria:** [Access Control Policy (`POL-MRHC-AC-01`)](../policies/pol-mrhc-ac-01.md) §4.3 & §4.5 — Role-based group memberships (`GG-*` in AD/Okta and `SG-MRHC-*` in Entra ID) must match HR role records and undergo quarterly User Access Reviews.
 - **Cause:** Ad-hoc privilege elevation across decoupled identity planes lacked recurring User Access Reviews to detect and revoke lingering elevated group assignments.
 - **Risk:** A Finance user holding IT group membership has access beyond what their role needs (a least-privilege violation), increasing blast radius if that account is compromised.
 - **Rating:** High Pre-Fix (`Likelihood: 4 × Impact: 3 = 12`) → **Remediated / Low Post-Fix (`1 × 3 = 3`)**
