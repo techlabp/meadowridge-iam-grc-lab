@@ -11,8 +11,8 @@ A home lab for practicing identity and access management (IAM), helpdesk operati
 | Category | Document | What it shows |
 | :--- | :--- | :--- |
 | **Governance** | [Access Control Policy (`POL-MRHC-AC-01`)](policies/pol-mrhc-ac-01.md) | Baseline rules for passwords, MFA, least-privilege RBAC, offboarding workflows, and log retention |
-| **Assessment** | [Control Assessment Matrix](docs/grc-controls.md) | Technical and governance controls tested (`CTL-MRHC-01` – `09`) with configuration evidence and open items tracked |
-| **Gap Assessment** | [NIST CSF 2.0 `PR.AA` Gap Assessment (`RPT-MRHC-GAP-01`)](docs/compliance-gap-assessment.md) | Self-assessment of AD, Okta, and Entra ID against NIST CSF 2.0 `PR.AA-01` through `PR.AA-06` with remediation roadmap |
+| **Assessment** | [Control Assessment Matrix](docs/grc-controls.md) | Technical and governance controls tested (`CTL-MRHC-BASE-01` – `03`, `CTL-MRHC-01` – `09`) plus one tracked gap (`GAP-MRHC-AD-MFA`), with configuration evidence and open items tracked |
+| **Gap Assessment** | [NIST CSF 2.0 `PR.AA` Gap Assessment (`RPT-MRHC-GAP-01`)](docs/compliance-gap-assessment.md) | Self-assessment of AD, Okta, and Entra ID against NIST CSF 2.0 `PR.AA-01` through `PR.AA-05` (`PR.AA-06` not assessed) with remediation roadmap |
 | **Comparison** | [Multi-IdP Control Comparison (`RPT-MRHC-CMP-01`)](docs/multi-idp-comparison.md) | Side-by-side comparison of AD, Okta, and Entra ID controls (`PR.AA-03`, `PR.AA-05`) and Entra ID evidence index |
 | **Remediation** | [GRC Findings & Remediation Log](docs/grc-findings.md) | 5 documented findings (`FND-MRHC-01` – `05`) tracked with status and open items |
 | **Risk Tracking** | [Risk Register](docs/risk-register.md) | Operational risks (`RSK-MRHC-01` – `06`) tracked with controls, owners, and open planned improvements |
@@ -22,14 +22,14 @@ A home lab for practicing identity and access management (IAM), helpdesk operati
 
 ## Environment
 
-Hyper-V on a Windows 11 Pro host with 32 GB RAM using an internal virtual switch (`MRHC-Lab`), alongside a free Okta Integrator Plan org and a Microsoft Entra ID evaluation tenant (licensed for Entra ID Access Reviews) for cloud identity and governance testing.
+Hyper-V on a Windows 11 Pro host with 32 GB RAM using an internal virtual switch (`MRHC-Lab`), alongside a free Okta Integrator Plan org and a Microsoft Entra ID trial tenant (licensed for Entra ID Access Reviews) for cloud identity and governance testing.
 
 | System / VM / Tenant | Platform / OS | Role | Specs / Scope | Network / Domain |
 | :--- | :--- | :--- | :--- | :--- |
 | `MRHC-DC01` | Windows Server 2022 Standard | Domain Controller, DNS, File Server | 4 GB RAM, 2 vCPUs, 60 GB disk | `192.168.50.10` (`corp.meadowridge.test`) |
 | `MRHC-CL01` | Windows 11 Pro | Domain-joined workstation | 8 GB RAM, 2 vCPUs, 80 GB disk | `192.168.50.20` (`corp.meadowridge.test`) |
 | **Okta Org** | Okta Workforce Identity (Integrator Plan) | Cloud IdP, MFA, RBAC & Lifecycle | Policies `AP-MRHC-01`, Zone `NZ-MRHC-US-Allowed` | Cloud tenant *(custom domain redacted)* |
-| **Entra ID Tenant** | Microsoft Entra ID (Evaluation Tenant) | Cloud IdP, Conditional Access & Access Reviews | Policies `CA-MRHC-01`, `CA-MRHC-02`; Access Review `AR-MRHC-01` | `<tenant>.onmicrosoft.com` *(domain redacted)* |
+| **Entra ID Tenant** | Microsoft Entra ID (Trial Tenant) | Cloud IdP, Conditional Access & Access Reviews | Policies `CA-MRHC-01`, `CA-MRHC-02`; Access Review `AR-MRHC-01` | `<tenant>.onmicrosoft.com` *(domain redacted)* |
 
 ## Active Directory, Okta & Entra ID RBAC Structure
 
@@ -53,20 +53,20 @@ Meadowridge
 
 1. Installed Windows Server 2022 on Hyper-V, assigned a static IP (`192.168.50.10`), installed AD DS and DNS, and promoted `MRHC-DC01` to a domain controller.
 2. Built the Organizational Unit (OU) hierarchy, role-based security groups (`GG-*`), and fictional workforce user accounts, and joined `MRHC-CL01` to the domain.
-3. Configured baseline Domain GPOs enforcing 14-character passwords, 5-attempt account lockouts, account management auditing, and `196,608` KB (192 MB, a lab value size I chose) Security Event Log size (`GPO-MRHC-EventLog-Retention`).
+3. Configured baseline Domain GPOs enforcing 14-character passwords, 5-attempt account lockouts, account management auditing, and `196,608` KB (192 MB, a lab-chosen value) Security Event Log size (`GPO-MRHC-EventLog-Retention`).
 4. Worked five helpdesk and IAM tickets (`HD-002` was worked under the default password policy, before the 14-character GPO was applied) covering lockouts, password resets, onboarding, transfers, and offboarding, and resolved deliberate break-and-fix scenarios (DNS conflict, Print Spooler, and `\\MRHC-DC01\Finance` NTFS permissions).
 5. Created a free Okta Integrator Plan org, set up matching `GG-*` RBAC groups, and enforced MFA (`Okta Verify / Passkey`) and configured U.S.-location sign-in restrictions (`AP-MRHC-01` / `NZ-MRHC-US-Allowed`; tested from a U.S. IP only).
-6. Executed a baseline User Access Review remediating privilege creep (mlee removed from GG-IT in Okta; the AD review found no drift) and verified offboarding steps (`sokafor` disabled in AD, suspended in Okta, and stripped of group access; sessions were not cleared and the run was not timed).
+6. Executed a baseline User Access Review remediating privilege creep (`mlee` removed from `GG-IT` in Okta; the AD review found no drift) and verified offboarding steps (`sokafor` disabled in AD, suspended in Okta, and stripped of group access; sessions were not cleared and the run was not timed).
 7. Wrote the `POL-MRHC-AC-01` Access Control Policy and `SOP-MRHC-OFF-01` Offboarding Checklist, documenting controls, findings, and open items with redacted screenshot evidence.
 8. Configured SAML 2.0 Single Sign-On with Okta as the IdP against IAMShowcase (`https://sptest.iamshowcase.com/acs`), mapping `firstName`, `lastName`, `email`, and filtered `GG-.*` groups under `AP-MRHC-01`.
-9. Built a separate Microsoft Entra ID lab environment with role-aligned `SG-MRHC-*` groups, separated administrative and standard accounts (`bg-admin`, `admin-arivera`, `arivera`, `mlee`), configured app-based MFA (`CA-MRHC-01`) and legacy authentication blocking (`CA-MRHC-02`), tested with What-If only) and ran an automated Access Review (`AR-MRHC-01`) revoking unauthorized `mlee` membership from `SG-MRHC-IT`.
+9. Built a separate Microsoft Entra ID lab environment with role-aligned `SG-MRHC-*` groups, separated administrative and standard accounts (`bg-admin`, `admin-arivera`, `arivera`, `mlee`), configured app-based MFA (`CA-MRHC-01`) and legacy authentication blocking (`CA-MRHC-02`, tested with What-If only), and ran an automated Access Review (`AR-MRHC-01`) revoking unauthorized `mlee` membership from `SG-MRHC-IT`.
 
 ### SAML 2.0 Single Sign-On (Okta as IdP)
 
 Okta acts as the identity provider (IdP) for a SAML 2.0 test application, validated against the free IAMShowcase SAML test service provider (SP). The test SP only displays the assertion it receives; it is not a production application.
 
 - **Configuration:** Created a custom SAML 2.0 app integration in Okta using the SP's ACS URL (`https://sptest.iamshowcase.com/acs`) and Entity ID (`IAMShowcase`), with Okta signing the assertion (`RSA-SHA256`), and uploaded Okta's IdP metadata XML to the test SP.
-- **Attributes and groups:** Mapped `firstName`, `lastName`, and `email`, plus a group attribute filtered to groups matching `GG-.*`. The configuration screenshot shows the mappings; the parsed-assertion screenshot shows the user attributes.
+- **Attributes and groups:** Mapped `firstName`, `lastName`, and `email`, plus a group attribute filtered to groups matching `GG-.*`. The parsed assertion shows these values.
 - **Access control:** The app is assigned to `GG-<GroupName>` instead of individual users. `arivera` signed in, and `mlee`, who is not in an assigned group, was denied.
 - **Sign-in policy:** The app uses `AP-MRHC-01`, so MFA is required to sign in.
 - **Flows tested:** IdP-initiated and SP-initiated SSO.
@@ -74,7 +74,7 @@ Okta acts as the identity provider (IdP) for a SAML 2.0 test application, valida
 
 ### Microsoft Entra ID Access Control & Governance
 
-Microsoft Entra ID (evaluation tenant `<tenant>.onmicrosoft.com`, licensed for Entra ID Access Reviews) was configured as a separate cloud identity environment alongside on-premises AD and Okta.
+Microsoft Entra ID (trial tenant `<tenant>.onmicrosoft.com`, licensed for Entra ID Access Reviews) was configured as a separate cloud identity environment alongside on-premises AD and Okta.
 
 - **Completed tasks:**
   - Created four role-aligned security groups (`SG-MRHC-IT`, `SG-MRHC-HR`, `SG-MRHC-Finance`, `SG-MRHC-ClinicalSupport`) and baseline accounts (`bg-admin`, `admin-arivera`, `arivera`, `mlee`), separating daily clinical access (`arivera`) from scoped IT administration (`admin-arivera`) and a break-glass account (`bg-admin`, protected by a long complex password).
@@ -176,12 +176,12 @@ Microsoft Entra ID (evaluation tenant `<tenant>.onmicrosoft.com`, licensed for E
 
 ## Limitations and Next Steps
 
-- This is a single-DC home lab alongside a free Okta Integrator Plan org and a Microsoft Entra ID evaluation tenant rather than a multi-site production deployment.
+- This is a single-DC home lab alongside a free Okta Integrator Plan org and a Microsoft Entra ID trial tenant rather than a multi-site production deployment.
 - Active Directory, Okta, and Entra ID are not synchronized via directory sync; groups and policies are configured independently in each environment, and on-premises AD domain logons remain password-only (`RSK-MRHC-06`).
 - **Next technical milestone:** Add Entra ID steps to `SOP-MRHC-OFF-01`, then complete an end-to-end timed test run on a fresh test user across AD, Okta, and Entra ID.
 - **Ongoing GRC growth:** Expand the Risk Register and remediate prioritized items in [`docs/compliance-gap-assessment.md`](docs/compliance-gap-assessment.md).
 - SAML tested against a test service provider only, not a production application.
-- No location restriction was configured in Microsoft Entra ID; the U.S.-only Dynamic Network Zone exists in Okta only.
+- No location restriction was configured in Microsoft Entra ID; the U.S.-only Dynamic Network Zone exists in Okta only. - The Entra ID tenant is a 30-day Microsoft 365 trial (ends [DATE]; recurring billing was turned off), so the Entra evidence is a point-in-time record.
 
 ## What I Learned
 
@@ -191,6 +191,6 @@ Microsoft Entra ID (evaluation tenant `<tenant>.onmicrosoft.com`, licensed for E
 
 ## Use of AI
 
-I used AI for step-by-step guidance and documentation drafting. I built the lab, configured Active Directory, Okta, and Entra ID, ran all tests, and captured and redacted the evidence myself.
+I used AI for step-by-step guidance, documentation drafting, and consistency reviews of the finished documents. I built the lab, configured Active Directory, Okta, and Entra ID, ran all tests, and captured and redacted the evidence myself.
 
 *Format note: The risk register's column structure is adapted from the free Risk Register tool by [Cyber Compliance Academy](https://free-tools.cyber-compliance-academy.com/tools/?tool=risk). The scoring scales, risks, controls, and evidence links are my own, drafted with AI assistance and checked against my lab evidence.*
